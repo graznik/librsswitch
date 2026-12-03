@@ -443,13 +443,13 @@ static void test_ranges(void)
 
 	proto_init(&pc);
 	{
-		static const char in[] = "2 0 0 0\n";
+		static const char in[] = "3 0 0 0\n";
 
 		n = feed(&pc, in, sizeof(in) - 1, cmd, ARRAY_SIZE(cmd));
 	}
 	CHECK_EQ(n, (size_t)1);
 	check_error(&cmd[0], PROTO_ERR_RANGE);
-	CHECK_EQ(strcmp(cmd[0].text, "dev 2 unknown"), 0);
+	CHECK_EQ(strcmp(cmd[0].text, "dev 3 unknown"), 0);
 
 	proto_init(&pc);
 	{
@@ -518,21 +518,21 @@ static void test_ranges(void)
 	 */
 	proto_init(&pc);
 	{
-		static const char in[] = "2 40 0 9\n";
+		static const char in[] = "3 40 0 9\n";
 
 		n = feed(&pc, in, sizeof(in) - 1, cmd, ARRAY_SIZE(cmd));
 	}
 	CHECK_EQ(n, (size_t)1);
 	check_error(&cmd[0], PROTO_ERR_RANGE);
-	CHECK_EQ(strcmp(cmd[0].text, "dev 2 unknown"), 0);
+	CHECK_EQ(strcmp(cmd[0].text, "dev 3 unknown"), 0);
 
 	/* Syntax beats range: a leading zero in "017" is a syntax error,
-	 * even though the line also names a dev-2 that would otherwise
+	 * even though the line also names a dev-3 that would otherwise
 	 * be a range error.
 	 */
 	proto_init(&pc);
 	{
-		static const char in[] = "2 017 0 1\n";
+		static const char in[] = "3 017 0 1\n";
 
 		n = feed(&pc, in, sizeof(in) - 1, cmd, ARRAY_SIZE(cmd));
 	}
@@ -626,6 +626,84 @@ static void test_ranges_follow_library(void)
 			left = (size_t)len;
 			CHECK_EQ(proto_next(&pc, &p, &left, &cmd), 1);
 			check_error(&cmd, PROTO_ERR_RANGE);
+		}
+	}
+
+	CHECK_EQ(stub_board_init_count(), (size_t)0);
+}
+
+/*
+ * The Brennenstuhl RCR 1000 N has the address ranges of Pollin 2605:
+ * the parser takes dev 2 through rss_addr_limits() and gives the
+ * type-1 texts for each field out of range. The first dev without a
+ * type is 3.
+ */
+static void test_brennenstuhl_ranges(void)
+{
+	uint32_t ngroups, nsockets, ndata;
+	uint32_t g, s, v;
+	struct proto_conn pc;
+	struct proto_cmd cmd[4];
+	size_t n;
+
+	stub_recorder_reset();
+
+	proto_init(&pc);
+	{
+		static const char in[] = "2 31 1 1\n";
+
+		n = feed(&pc, in, sizeof(in) - 1, cmd, ARRAY_SIZE(cmd));
+	}
+	CHECK_EQ(n, (size_t)1);
+	check_switch(&cmd[0], 2, 31, 1, 1);
+
+	proto_init(&pc);
+	{
+		static const char in[] = "2 32 0 0\n";
+
+		n = feed(&pc, in, sizeof(in) - 1, cmd, ARRAY_SIZE(cmd));
+	}
+	CHECK_EQ(n, (size_t)1);
+	check_error(&cmd[0], PROTO_ERR_RANGE);
+	CHECK_EQ(strcmp(cmd[0].text, "group 32 not in 0-31"), 0);
+
+	proto_init(&pc);
+	{
+		static const char in[] = "2 0 32 0\n";
+
+		n = feed(&pc, in, sizeof(in) - 1, cmd, ARRAY_SIZE(cmd));
+	}
+	CHECK_EQ(n, (size_t)1);
+	check_error(&cmd[0], PROTO_ERR_RANGE);
+	CHECK_EQ(strcmp(cmd[0].text, "socket 32 not in 0-31"), 0);
+
+	proto_init(&pc);
+	{
+		static const char in[] = "2 0 0 2\n";
+
+		n = feed(&pc, in, sizeof(in) - 1, cmd, ARRAY_SIZE(cmd));
+	}
+	CHECK_EQ(n, (size_t)1);
+	check_error(&cmd[0], PROTO_ERR_RANGE);
+	CHECK_EQ(strcmp(cmd[0].text, "data 2 not in 0-1"), 0);
+
+	CHECK_EQ(rss_addr_limits(RSS_BRENNENSTUHL_RCR1000N, &ngroups,
+				 &nsockets, &ndata), 0);
+	for (g = 0; g < ngroups; g++) {
+		for (s = 0; s < nsockets; s++) {
+			for (v = 0; v < ndata; v++) {
+				char line[32];
+				int len;
+
+				len = snprintf(line, sizeof(line),
+					       "2 %" PRIu32 " %" PRIu32
+					       " %" PRIu32 "\n", g, s, v);
+				proto_init(&pc);
+				n = feed(&pc, line, (size_t)len, cmd,
+					 ARRAY_SIZE(cmd));
+				CHECK_EQ(n, (size_t)1);
+				check_switch(&cmd[0], 2, g, s, v);
+			}
 		}
 	}
 
@@ -1014,6 +1092,7 @@ int main(void)
 	test_overflow();
 	test_ranges();
 	test_ranges_follow_library();
+	test_brennenstuhl_ranges();
 	test_raw();
 	test_line_limit();
 	test_zero_input();

@@ -150,6 +150,43 @@ static void test_uint32_values_logged_unsigned(void)
 }
 
 /*
+ * The Brennenstuhl RCR 1000 N logs the same texts as Pollin 2605 for
+ * an address out of range; the first dev without a type is 3; and a
+ * failing transmit names its own send function.
+ */
+static void test_brennenstuhl_rcr1000n_error_texts(void)
+{
+	static const uint32_t devs[] = { RSS_POLLIN_2605,
+					 RSS_BRENNENSTUHL_RCR1000N };
+	size_t i;
+
+	for (i = 0; i < sizeof(devs) / sizeof(devs[0]); i++) {
+		captured_reset();
+		CHECK_EQ(rss_send(devs[i], 32, 0, 0), -1);
+		CHECK(captured_find("[-] Unknown socket group 32"));
+
+		captured_reset();
+		CHECK_EQ(rss_send(devs[i], 0, 32, 0), -1);
+		CHECK(captured_find("[-] Unknown socket 32"));
+
+		captured_reset();
+		CHECK_EQ(rss_send(devs[i], 0, 0, 2), -1);
+		CHECK(captured_find("[-] Unknown switch parameter 2"));
+	}
+
+	captured_reset();
+	CHECK_EQ(rss_send(3, 0, 0, 0), -1);
+	CHECK(captured_find("[-] Unknown socket type 3"));
+
+	captured_reset();
+	stub_recorder_reset();
+	stub_recorder_fail_at(0);
+	CHECK_EQ(rss_send(RSS_BRENNENSTUHL_RCR1000N, 31, 1, 1), -1);
+	CHECK(captured_find("[-] brennenstuhl_rcr1000n_send()"));
+	stub_recorder_reset();
+}
+
+/*
  * socket_ctrl() must tell a too-long assembled codeword apart from a
  * genuine snprintf() failure, and it must reject both a wildly
  * oversized input (17 characters) and one just one byte over the
@@ -183,6 +220,7 @@ int main(void)
 {
 	test_capture_is_not_vacuous();
 	test_uint32_values_logged_unsigned();
+	test_brennenstuhl_rcr1000n_error_texts();
 	test_socket_ctrl_truncation();
 	test_socket_ctrl_max_length();
 

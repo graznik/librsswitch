@@ -130,11 +130,13 @@ RSS_API int32_t rss_gpio_config(const char *config);
 RSS_API int32_t rss_gpio_config_check(const char *config);
 
 /*
- * Sends a switch command for one of the two built-in device tables.
+ * Sends a switch command for one of the built-in device types.
  *
- * dev is RSS_REV_008345 or RSS_POLLIN_2605 (see enum rss_type below). group
- * is 0-3 for REV 008342 and 0-31 for Pollin 2605. socket is 0-2 for
- * REV 008342 and 0-31 for Pollin 2605. data is 0 for off, 1 for on.
+ * dev is one of enum rss_type (see below). group is 0-3 for REV 008342
+ * and 0-31 for Pollin 2605 and Brennenstuhl RCR 1000 N. socket is 0-2
+ * for REV 008342 and 0-31 for Pollin 2605 and Brennenstuhl RCR 1000 N.
+ * data is 0 for off, 1 for on. The pulse is 350 microseconds long for
+ * REV 008342 and Pollin 2605, and 300 for Brennenstuhl RCR 1000 N.
  *
  * Arguments are fully validated before board_init() or any GPIO
  * access: an invalid dev, group, socket or data is logged and never
@@ -257,10 +259,19 @@ RSS_API enum rss_err rss_last_error(void);
 /*
  * RSS_REV_008345 is the REV socket (type label: REV 008342; the
  * identifier keeps the historical number).
+ *
+ * RSS_BRENNENSTUHL_RCR1000N is the Brennenstuhl RCR 1000 N socket (set
+ * RCS 1000 N). It uses the group, socket and data codes of
+ * RSS_POLLIN_2605 and is sent with a 300 microsecond pulse; REV 008342
+ * and Pollin 2605 use 350.
+ *
+ * The values are part of the ABI: they never change, and a new type is
+ * only ever added at the end.
  */
 enum rss_type {
-		  RSS_REV_008345,
-		  RSS_POLLIN_2605
+		  RSS_REV_008345 = 0,
+		  RSS_POLLIN_2605 = 1,
+		  RSS_BRENNENSTUHL_RCR1000N = 2
 };
 
 /*

@@ -52,6 +52,10 @@ static int32_t rev_008345_send(uint32_t igroup, uint32_t isocket,
 			       uint32_t idata);
 static int32_t pollin_2605_send(uint32_t igroup, uint32_t isocket,
 				uint32_t idata);
+static int32_t brennenstuhl_rcr1000n_send(uint32_t igroup, uint32_t isocket,
+					  uint32_t idata);
+static int32_t pollin_tables_send(uint32_t igroup, uint32_t isocket,
+				  uint32_t idata, uint32_t pulse_len);
 static int32_t socket_ctrl(const char *group, const char *socket,
 			   const char *data, uint32_t pulse_len);
 static int32_t fail(enum rss_err err);
@@ -113,10 +117,12 @@ static void (*log_fn)(int priority, const char *msg, void *ctx) =
 static void *log_ctx;
 
 /*
- * Tri-state code parts of the two supported devices, indexed by
- * group, socket and data. Their sizes define the valid address ranges
- * for each device (REV 008342: group 0-3, socket 0-2; Pollin 2605:
- * group 0-31, socket 0-31; both: data 0-1).
+ * Tri-state code parts of the supported devices, indexed by group,
+ * socket and data. Their sizes define the valid address ranges for
+ * each device (REV 008342: group 0-3, socket 0-2; Pollin 2605:
+ * group 0-31, socket 0-31; both: data 0-1). The Brennenstuhl RCR
+ * 1000 N has no tables of its own: it uses the Pollin 2605 tables and
+ * their ranges.
  */
 static const char * const rev_008345_groups[] = {"1FFF", "F1FF", "FF1F",
 						  "FFF1"};
@@ -161,6 +167,7 @@ static int32_t dev_limits(uint32_t dev, size_t *ngroups, size_t *nsockets,
 		*ndata = ARRAY_SIZE(rev_008345_data);
 		return 0;
 	case RSS_POLLIN_2605:
+	case RSS_BRENNENSTUHL_RCR1000N:
 		*ngroups = ARRAY_SIZE(pollin_2605_groups);
 		*nsockets = ARRAY_SIZE(pollin_2605_sockets);
 		*ndata = ARRAY_SIZE(pollin_2605_data);
@@ -437,6 +444,48 @@ static int32_t pollin_2605_send(uint32_t igroup, uint32_t isocket,
 {
 	const uint32_t pulse_len = 350;
 
+	return pollin_tables_send(igroup, isocket, idata, pulse_len);
+}
+
+/**
+ * Emulates the PT2262 encoder used by Brennenstuhl RCR 1000 N.
+ * @param igroup    Socket group, valid range 0-31
+ * @param isocket   Socket within the group, valid range 0-31
+ * @param idata     0 = off, 1 = on
+ * @return 0 on success, -1 or a negative board cause on failure
+ *
+ * The set RCS 1000 N takes the codewords of Pollin 2605, with the same
+ * ranges. igroup, isocket and idata are already checked by
+ * address_check() before rss_send() reaches this function -- it
+ * indexes the file-scope tables directly.
+ *
+ * Its remote sends short pulses of about 320 microseconds, and the
+ * pulses a Raspberry Pi puts out last 55-70 microseconds longer than
+ * set, so the socket switches at 300 but ignores 350.
+ */
+static int32_t brennenstuhl_rcr1000n_send(uint32_t igroup, uint32_t isocket,
+					  uint32_t idata)
+{
+	const uint32_t pulse_len = 300;
+
+	return pollin_tables_send(igroup, isocket, idata, pulse_len);
+}
+
+/**
+ * Sends the codeword of the Pollin 2605 tables for an address.
+ * @param igroup     Socket group, valid range 0-31
+ * @param isocket    Socket within the group, valid range 0-31
+ * @param idata      0 = off, 1 = on
+ * @param pulse_len  Pulse length in microseconds
+ * @return 0 on success, -1 or a negative board cause on failure
+ *
+ * Pollin 2605 and Brennenstuhl RCR 1000 N share these tables and
+ * differ only in the pulse length, so both send through here. The
+ * address is already checked by address_check().
+ */
+static int32_t pollin_tables_send(uint32_t igroup, uint32_t isocket,
+				  uint32_t idata, uint32_t pulse_len)
+{
 	return socket_ctrl(pollin_2605_groups[igroup],
 			   pollin_2605_sockets[isocket],
 			   pollin_2605_data[idata], pulse_len);
@@ -555,6 +604,11 @@ int32_t rss_send(uint32_t dev, uint32_t group,
 		ret = pollin_2605_send(group, socket, data);
 		if (ret < 0)
 			board_log(LOG_ERR, "[-] pollin_2605_send()");
+		break;
+	case RSS_BRENNENSTUHL_RCR1000N:
+		ret = brennenstuhl_rcr1000n_send(group, socket, data);
+		if (ret < 0)
+			board_log(LOG_ERR, "[-] brennenstuhl_rcr1000n_send()");
 		break;
 	default:
 		/* dev was already checked above; never reached. */

@@ -3,8 +3,8 @@
 rsswitchd is a network daemon for the Raspberry Pi, BeagleBone
 Black and a stub build for tests. It links
 [librsswitch](https://github.com/graznik/librsswitch) and
-serves a line-based TCP protocol that switches REV 008342 and
-Pollin 2605 sockets on or off.
+serves a line-based TCP protocol that switches REV 008342, Pollin
+2605 and Brennenstuhl RCR 1000 N sockets on or off.
 
 
 ## Installation (Raspberry Pi, BeagleBone Black)
@@ -100,11 +100,14 @@ Protocol v2 is `dev group socket data`, with single spaces,
 plain decimal digits and no leading zeros:
 
 ```
- dev   0 = REV 008342     1 = Pollin 2605
- group 0-3                0-31
- socket 0-2               0-31
- data  1 = on, 0 = off (both devices)
+ dev   0 = REV 008342     1 = Pollin 2605     2 = Brennenstuhl RCR 1000 N
+ group 0-3                0-31                0-31
+ socket 0-2               0-31                0-31
+ data  1 = on, 0 = off (all devices)
 ```
+
+Dev 2 sends the Pollin 2605 codewords with a 300 microsecond pulse, so
+`2 31 1 1` sends the same pulses as `raw 000000FFFF0F 300`.
 
 The 4-digit command format of earlier versions is no longer
 accepted, because it could not address Pollin groups or sockets

@@ -115,7 +115,7 @@ check "trailing garbage" 2 "" contains "invalid GROUP '17x'"  1 17x 0 1
 check "hex" 2 "" contains "invalid GROUP '0x11'"  1 0x11 0 1
 check "overflow uint32" 2 "" contains "invalid GROUP"  1 4294967296 0 1
 check "overflow huge" 2 "" contains "invalid GROUP"  1 99999999999999999999 0 1
-check "dev out of range" 2 "" contains "invalid DEV '2'"  2 0 0 1
+check "dev out of range" 2 "" contains "invalid DEV '3'"  3 0 0 1
 check "data out of range" 2 "" contains "invalid DATA '2'"  1 0 0 2
 
 # --- the exact codewords for valid input ---------------------------
@@ -125,6 +125,14 @@ check "rev on group3 socket2" 0 "FFF1FF100001" empty ""  0 3 2 0
 check "leading zeros" 0 "0FFF0000F00F" empty ""  1 017 023 1
 check "rev group out of range" 1 "" contains "rsssend:"  0 4 0 1
 check "pollin group uint32-max" 1 "" contains "rsssend:"  1 4294967295 0 1
+
+# --- Brennenstuhl RCR 1000 N: the Pollin codewords, ranges as type 1 ---
+check "usage names the Brennenstuhl type" 2 "" contains "2 = Brennenstuhl RCR 1000 N"
+check "valid brennenstuhl on" 0 "000000FFFF0F" empty ""  2 31 1 1
+check "valid brennenstuhl off" 0 "000000FFFFF0" empty ""  2 31 1 0
+check "brennenstuhl library-rejected group" 1 "" contains "rsssend:"  2 32 0 1
+check "brennenstuhl library-rejected socket" 1 "" contains "rsssend:"  2 0 32 1
+check "brennenstuhl data out of range" 2 "" contains "invalid DATA '2'"  2 0 0 2
 
 # --- left-to-right order, --gpio only at positions 5/6 --------------
 check "first bad arg names DEV" 2 "" contains "invalid DEV"  abc def 0 1

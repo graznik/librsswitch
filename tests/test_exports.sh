@@ -656,6 +656,37 @@ consumer_needed()
 check "the program needs the SONAME of the library" consumer_needed
 check "the program has no RPATH or RUNPATH" no_rpath "$S/consumer"
 
+# A program sees the Brennenstuhl RCR 1000 N type through the installed
+# header and reaches it through the exported functions only: it checks
+# the value of the constant and the limits, then sends 31/1 On, which
+# the stub prints.
+printf '%s\n' '#include "librsswitch.h"' \
+	'' \
+	'int main(void)' \
+	'{' \
+	'	uint32_t g, s, d;' \
+	'' \
+	'	if (RSS_BRENNENSTUHL_RCR1000N != 2)' \
+	'		return 1;' \
+	'	if (rss_addr_limits(RSS_BRENNENSTUHL_RCR1000N, &g, &s, &d) != 0)' \
+	'		return 1;' \
+	'	if (g != 32 || s != 32 || d != 2)' \
+	'		return 1;' \
+	'	return rss_send(RSS_BRENNENSTUHL_RCR1000N, 31, 1, 1) != 0;' \
+	'}' > "$S/consumer-brn.c"
+
+brennenstuhl_consumer_runs()
+{
+	cc -Wall -Werror -I"$TREE" -o "$S/consumer-brn" "$S/consumer-brn.c" \
+		-L"$TREE/build/stub" -lrsswitch || return 1
+	LD_LIBRARY_PATH="$TREE/build/stub" "$S/consumer-brn" \
+		> "$S/consumer-brn.out" || return 1
+	printf '%s\n' 000000FFFF0F > "$S/consumer-brn.want"
+	cmp -s "$S/consumer-brn.out" "$S/consumer-brn.want"
+}
+check "a program built against the stub library sends the Brennenstuhl RCR 1000 N type" \
+	brennenstuhl_consumer_runs
+
 build_dir_linked()
 {
 	cc -Wall -Werror -I"$ELSE" -o "$S/consumer-else" "$S/consumer.c" \

@@ -129,6 +129,32 @@ static void test_pollin_2605_all_entries(void)
 }
 
 /*
+ * The Brennenstuhl RCR 1000 N takes the Pollin codewords at a 300
+ * microsecond pulse: every address decodes to the expected Pollin
+ * codeword.
+ */
+static void test_brennenstuhl_rcr1000n_all_entries(void)
+{
+	uint32_t group, socket, data;
+
+	for (group = 0; group < 32; group++) {
+		for (socket = 0; socket < 32; socket++) {
+			for (data = 0; data < 2; data++) {
+				char expected[16];
+
+				stub_recorder_reset();
+				CHECK_EQ(rss_send(RSS_BRENNENSTUHL_RCR1000N,
+						  group, socket, data), 0);
+				snprintf(expected, sizeof(expected), "%s%s%s",
+					 pollin_addr[group], pollin_addr[socket],
+					 pollin_data[data]);
+				CHECK_EQ(expect_transmission(expected, 300), 0);
+			}
+		}
+	}
+}
+
+/*
  * pollin_addr[n] must be n written as 5 bits, LSB first, with a set
  * bit as '0' and a clear bit as 'F' (the Tri-State encoding PT2262
  * uses). rev_groups[g]/rev_sockets[s] must each hold exactly one '1'
@@ -189,6 +215,7 @@ int main(void)
 	test_expected_tables_self_check();
 	test_rev_008345_all_entries();
 	test_pollin_2605_all_entries();
+	test_brennenstuhl_rcr1000n_all_entries();
 
 	return MT_REPORT();
 }

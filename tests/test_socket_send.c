@@ -199,7 +199,7 @@ static void test_addr_limits(void)
 	CHECK_EQ(ndata, (uint32_t)2);
 
 	sg = ss = sd = 999;
-	CHECK_EQ(rss_addr_limits(2, &sg, &ss, &sd), -1);
+	CHECK_EQ(rss_addr_limits(3, &sg, &ss, &sd), -1);
 	CHECK_EQ(sg, (uint32_t)999);
 	CHECK_EQ(ss, (uint32_t)999);
 	CHECK_EQ(sd, (uint32_t)999);
@@ -422,6 +422,87 @@ static void test_injection_opens_no_session(void)
 	CHECK_EQ(stub_board_overlap_count(), (size_t)0);
 }
 
+/* The values of the device types are part of the ABI. */
+static void test_type_values(void)
+{
+	CHECK_EQ((int)RSS_REV_008345, 0);
+	CHECK_EQ((int)RSS_POLLIN_2605, 1);
+	CHECK_EQ((int)RSS_BRENNENSTUHL_RCR1000N, 2);
+}
+
+/*
+ * Group 31, socket 1 with DIP switches 1-6 on is socket A of the set
+ * RCS 1000 N; these are the two codewords its remote sends. They are
+ * the Pollin codewords, but sent with a 300 microsecond pulse, while
+ * Pollin 2605 keeps 350.
+ */
+static void test_brennenstuhl_rcr1000n_codewords(void)
+{
+	stub_recorder_reset();
+	CHECK_EQ(rss_send(RSS_BRENNENSTUHL_RCR1000N, 31, 1, 1), 0);
+	CHECK_EQ(expect_transmission("000000FFFF0F", 300), 0);
+	CHECK_EQ(expect_transmission("000000FFFF0F", 350), -1);
+
+	stub_recorder_reset();
+	CHECK_EQ(rss_send(RSS_BRENNENSTUHL_RCR1000N, 31, 1, 0), 0);
+	CHECK_EQ(expect_transmission("000000FFFFF0", 300), 0);
+	CHECK_EQ(expect_transmission("000000FFFFF0", 350), -1);
+
+	stub_recorder_reset();
+	CHECK_EQ(rss_send(RSS_POLLIN_2605, 31, 1, 1), 0);
+	CHECK_EQ(expect_transmission("000000FFFF0F", 350), 0);
+}
+
+static void test_brennenstuhl_rcr1000n_out_of_range(void)
+{
+	stub_recorder_reset();
+	CHECK_EQ(rss_send(RSS_BRENNENSTUHL_RCR1000N, 32, 0, 0), -1);
+	CHECK_EQ(rss_last_error(), RSS_ERR_ARG);
+	CHECK_EQ(rss_send(RSS_BRENNENSTUHL_RCR1000N, 0, 32, 0), -1);
+	CHECK_EQ(rss_last_error(), RSS_ERR_ARG);
+	CHECK_EQ(rss_send(RSS_BRENNENSTUHL_RCR1000N, 0, 0, 2), -1);
+	CHECK_EQ(rss_last_error(), RSS_ERR_ARG);
+	CHECK_EQ(rss_send(RSS_BRENNENSTUHL_RCR1000N, 4294967295U, 0, 0), -1);
+	CHECK_EQ(rss_last_error(), RSS_ERR_ARG);
+	CHECK_EQ(stub_recorder_count(), (size_t)0);
+	CHECK_EQ(stub_board_init_count(), (size_t)0);
+
+	CHECK_EQ(rss_send(RSS_BRENNENSTUHL_RCR1000N, 0, 0, 0), 0);
+	CHECK_EQ(rss_send(RSS_BRENNENSTUHL_RCR1000N, 31, 31, 1), 0);
+}
+
+static void test_brennenstuhl_rcr1000n_addr_limits(void)
+{
+	uint32_t ngroups, nsockets, ndata;
+
+	CHECK_EQ(rss_addr_limits(RSS_BRENNENSTUHL_RCR1000N, &ngroups,
+				 &nsockets, &ndata), 0);
+	CHECK_EQ(ngroups, (uint32_t)32);
+	CHECK_EQ(nsockets, (uint32_t)32);
+	CHECK_EQ(ndata, (uint32_t)2);
+
+	stub_recorder_reset();
+	CHECK_EQ(rss_send(RSS_BRENNENSTUHL_RCR1000N, 31, 31, 1), 0);
+	CHECK_EQ(stub_board_init_count(), (size_t)1);
+
+	stub_recorder_reset();
+	CHECK_EQ(rss_send(RSS_BRENNENSTUHL_RCR1000N, 32, 31, 1), -1);
+	CHECK_EQ(stub_board_init_count(), (size_t)0);
+
+	stub_recorder_reset();
+	CHECK_EQ(rss_send(RSS_BRENNENSTUHL_RCR1000N, 31, 32, 1), -1);
+	CHECK_EQ(stub_board_init_count(), (size_t)0);
+
+	stub_recorder_reset();
+	CHECK_EQ(rss_send(RSS_BRENNENSTUHL_RCR1000N, 31, 31, 2), -1);
+	CHECK_EQ(stub_board_init_count(), (size_t)0);
+
+	/* 3 is the first value without a type. */
+	stub_recorder_reset();
+	CHECK_EQ(rss_send(3, 0, 0, 0), -1);
+	CHECK_EQ(stub_board_init_count(), (size_t)0);
+}
+
 int main(void)
 {
 	test_rev_008345_valid();
@@ -430,6 +511,10 @@ int main(void)
 	test_pollin_2605_valid();
 	test_pollin_2605_out_of_range();
 	test_pollin_2605_boundary();
+	test_type_values();
+	test_brennenstuhl_rcr1000n_codewords();
+	test_brennenstuhl_rcr1000n_out_of_range();
+	test_brennenstuhl_rcr1000n_addr_limits();
 	test_unknown_device();
 	test_rejected_sends_transmit_nothing();
 	test_transmit_failure_aborts_codeword();

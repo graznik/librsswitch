@@ -11,7 +11,7 @@ static void usage(void)
 {
 	fprintf(stderr,
 		"Usage: rsssend DEV GROUP SOCKET DATA [--gpio CONFIG]\n"
-		"  DEV:  0 = REV 008342, 1 = Pollin 2605\n"
+		"  DEV:  0 = REV 008342, 1 = Pollin 2605, 2 = Brennenstuhl RCR 1000 N\n"
 		"  DATA: 0 = off, 1 = on\n"
 		"Exit status: 0 sent, 1 send failed or malformed --gpio, 2 usage error\n");
 }
@@ -49,6 +49,7 @@ int main(int argc, char *argv[])
 {
 	const char *gpio_config = NULL;
 	uint32_t dev, group, isocket, data;
+	uint32_t ngroups, nsockets, ndata;
 	int ret;
 
 	if (argc == 2 && strcmp(argv[1], "--version") == 0) {
@@ -67,7 +68,11 @@ int main(int argc, char *argv[])
 
 	if (parse_u32("DEV", argv[1], &dev) < 0)
 		exit(2);
-	if (dev != RSS_REV_008345 && dev != RSS_POLLIN_2605) {
+	/*
+	 * The library knows its device types, so a type it adds needs
+	 * no change here.
+	 */
+	if (rss_addr_limits(dev, &ngroups, &nsockets, &ndata) < 0) {
 		fprintf(stderr, "rsssend: invalid DEV '%s'\n", argv[1]);
 		exit(2);
 	}

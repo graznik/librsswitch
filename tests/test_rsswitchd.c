@@ -1601,6 +1601,40 @@ static void test_v2_codewords(void)
 	daemon_stop_clean(&d);
 }
 
+/* The daemon takes dev 2 (Brennenstuhl RCR 1000 N) through the
+ * library's limits, with no list of types of its own: the Pollin
+ * codewords go out and the range errors read as for type 1.
+ */
+static void test_brennenstuhl_codewords(void)
+{
+	struct daemon d;
+	int fd;
+	char reply[64];
+
+	CHECK_EQ(daemon_start(&d, NULL), 0);
+
+	fd = client_connect("127.0.0.1", d.port);
+	CHECK(fd >= 0);
+	if (fd >= 0) {
+		expect_ok(&d, fd, "2 31 1 1\n", 9, "000000FFFF0F");
+		expect_ok(&d, fd, "2 31 1 0\n", 9, "000000FFFFF0");
+
+		CHECK_EQ(client_send(fd, "2 32 0 1\n", 9), 0);
+		CHECK_EQ(client_line(fd, reply, sizeof(reply), 2000), 1);
+		CHECK_EQ(strcmp(reply, "ERR range group 32 not in 0-31"), 0);
+		CHECK(client_quiet(fd, 300));
+
+		CHECK_EQ(client_send(fd, "3 0 0 1\n", 8), 0);
+		CHECK_EQ(client_line(fd, reply, sizeof(reply), 2000), 1);
+		CHECK_EQ(strcmp(reply, "ERR range dev 3 unknown"), 0);
+		CHECK(client_quiet(fd, 300));
+
+		close(fd);
+	}
+
+	daemon_stop_clean(&d);
+}
+
 /* A line of four digits is no longer a command: it gets ERR syntax,
  * sends nothing, and leaves the connection usable for a v2 line.
  */
@@ -2649,6 +2683,7 @@ int main(int argc, char *argv[])
 	test_restart_same_port();
 	test_no_fd_leak();
 	test_v2_codewords();
+	test_brennenstuhl_codewords();
 	test_four_digits_get_err();
 	test_back_to_back();
 	test_byte_by_byte();
