@@ -45,7 +45,7 @@
  * rss_version() reports the library that is actually loaded.
  */
 #define LIBRSSWITCH_VERSION_MAJOR 1
-#define LIBRSSWITCH_VERSION_MINOR 0
+#define LIBRSSWITCH_VERSION_MINOR 1
 #define LIBRSSWITCH_VERSION_PATCH 0
 
 #define RSS_STR_(x) #x

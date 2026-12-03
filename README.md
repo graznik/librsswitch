@@ -57,7 +57,7 @@ make                # the libgpiod board, in build/gpiod/
 make BOARD=stub     # the stub board, in build/stub/
 ```
 
-Each build leaves librsswitch.so.1.0.0, the links librsswitch.so.1 and
+Each build leaves librsswitch.so.1.1.0, the links librsswitch.so.1 and
 librsswitch.so to it, and librsswitch.a in the directory of its board,
 and librsswitch-internal.a next to them, which only the tests use and
 make install never copies. The two boards build side by side, so
@@ -143,7 +143,7 @@ It installs these six paths and nothing else:
 | Path | Content |
 |------|---------|
 | INCLUDEDIR/librsswitch.h | the header |
-| LIBDIR/librsswitch.so.1.0.0 | the shared library |
+| LIBDIR/librsswitch.so.1.1.0 | the shared library |
 | LIBDIR/librsswitch.so.1 | link to it, named by the SONAME |
 | LIBDIR/librsswitch.so | link for the linker, -lrsswitch |
 | LIBDIR/librsswitch.a | the static library |
@@ -473,7 +473,7 @@ const char *rss_version(void);
 ```
 
 Returns the version of the library that is actually loaded, as
-"MAJOR.MINOR.PATCH" in static storage, for example "1.0.0". The header
+"MAJOR.MINOR.PATCH" in static storage, for example "1.1.0". The header
 carries the version of the library it belongs to as
 LIBRSSWITCH_VERSION_MAJOR, LIBRSSWITCH_VERSION_MINOR and
 LIBRSSWITCH_VERSION_PATCH and as the string LIBRSSWITCH_VERSION built

@@ -64,4 +64,4 @@ malformed (nothing sent), 2 usage error (nothing sent). A malformed
 `rsssend: malformed --gpio '<value>'` on stderr.
 
 `rsssend --version` (the only argument) prints the version of the
-library the loader picked, for example `1.0.0`, and exits 0.
+library the loader picked, for example `1.1.0`, and exits 0.
