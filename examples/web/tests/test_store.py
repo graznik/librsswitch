@@ -468,3 +468,16 @@ def test_mutate_on_malformed_file_writes_nothing(tmp_path):
     assert read_bytes(path) == before
     assert os.stat(str(path)).st_mtime_ns == mtime
     assert temp_files(tmp_path) == []
+
+
+def test_version_1_file_with_a_brennenstuhl_socket_loads(tmp_path):
+    doc = base_doc()
+    doc["rooms"][0]["sockets"].append(
+        {"id": "s4", "name": "D", "type": "brennenstuhl_rcr1000n",
+         "group": 31, "number": 1, "last_sent": None})
+    path = tmp_path / "data.json"
+    write_doc(path, doc)
+    store = Store(str(path))
+    assert store.snapshot() == doc
+    assert store.snapshot()["version"] == 1
+    store.check()

@@ -28,11 +28,14 @@ FORMAT_VERSION = 1
 # the number of groups and of sockets per group of that device.
 SocketType = namedtuple("SocketType", "dev groups sockets")
 
-# Mirrors enum rss_type (RSS_REV_008345 = 0, RSS_POLLIN_2605 = 1) and the
-# limits reported by rss_addr_limits() in librsswitch.h.
+# Mirrors enum rss_type (RSS_REV_008345 = 0, RSS_POLLIN_2605 = 1,
+# RSS_BRENNENSTUHL_RCR1000N = 2) and the limits reported by
+# rss_addr_limits() in librsswitch.h. The Brennenstuhl RCR 1000 N has the
+# limits of Pollin 2605, and the library sends it with a shorter pulse.
 SOCKET_TYPES = {
     "rev_008345": SocketType(0, 4, 3),
     "pollin_2605": SocketType(1, 32, 32),
+    "brennenstuhl_rcr1000n": SocketType(2, 32, 32),
 }
 
 

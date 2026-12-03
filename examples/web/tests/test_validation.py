@@ -120,6 +120,9 @@ def problem_of(given):
     ("pollin_2605", 31, 31),
     ("pollin_2605", 4, 3),
     ("pollin_2605", 17, 23),
+    ("brennenstuhl_rcr1000n", 0, 0),
+    ("brennenstuhl_rcr1000n", 31, 31),
+    ("brennenstuhl_rcr1000n", 31, 1),
 ])
 def test_check_socket_fields_accepts(type_name, group, number):
     given = fields(type_name, group, number)
@@ -140,6 +143,9 @@ def test_check_socket_fields_returns_only_the_address():
     ("pollin_2605", 32, 0, "group"),
     ("pollin_2605", 0, 32, "number"),
     ("pollin_2605", -1, 0, "group"),
+    ("brennenstuhl_rcr1000n", 32, 0, "group"),
+    ("brennenstuhl_rcr1000n", 0, 32, "number"),
+    ("brennenstuhl_rcr1000n", -1, 0, "group"),
 ])
 def test_check_socket_fields_refuses_out_of_range(type_name, group, number,
                                                   field):
@@ -188,4 +194,4 @@ def test_check_socket_fields_names_the_limit():
     assert info.value.message == "must be an integer 0-3"
     with pytest.raises(ApiError) as info:
         check_socket_fields(fields("nope", 0, 0))
-    assert info.value.message == "must be one of rev_008345, pollin_2605"
+    assert info.value.message == "must be one of rev_008345, pollin_2605, brennenstuhl_rcr1000n"

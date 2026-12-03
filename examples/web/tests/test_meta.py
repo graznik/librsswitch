@@ -51,7 +51,8 @@ def test_meta_equals_socket_types(client):
     assert list(body["socket_types"]) == list(SOCKET_TYPES)
     assert body["socket_types"] == {
         "rev_008345": {"groups": 4, "sockets": 3},
-        "pollin_2605": {"groups": 32, "sockets": 32}}
+        "pollin_2605": {"groups": 32, "sockets": 32},
+        "brennenstuhl_rcr1000n": {"groups": 32, "sockets": 32}}
 
 
 def test_meta_has_the_timing_of_the_default_configuration(client):
@@ -114,3 +115,11 @@ def test_meta_needs_login_when_a_password_is_set(make_app):
                       headers={"Authorization": "Basic " + raw})
     assert resp.status_code == 200
     assert resp.get_json()["socket_types"] == table()
+
+
+def test_socket_types_map_to_the_library_device_numbers():
+    # The device number is what the daemon passes to rss_send(); the
+    # codewords of Pollin 2605 and Brennenstuhl RCR 1000 N are the same,
+    # so a wrong number would not show in any codeword.
+    assert {name: t.dev for name, t in SOCKET_TYPES.items()} == {
+        "rev_008345": 0, "pollin_2605": 1, "brennenstuhl_rcr1000n": 2}

@@ -23,6 +23,7 @@ const HINT = "This is the last command sent, not the real state of the "
 const TYPE_LABELS = {
 	"rev_008345": "REV 008342",
 	"pollin_2605": "Pollin 2605",
+	"brennenstuhl_rcr1000n": "Brennenstuhl RCR 1000 N",
 };
 
 /* The element that shows the error of each field of the socket form. */

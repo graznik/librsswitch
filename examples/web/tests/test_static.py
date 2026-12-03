@@ -34,6 +34,7 @@ import rsswitch_web
 from rsswitch_web import config
 from conftest import sample_doc
 from rsswitch_web.app import SECURITY_HEADERS
+from rsswitch_web.model import SOCKET_TYPES
 
 STATIC = Path(rsswitch_web.__file__).parent / "static"
 
@@ -462,3 +463,11 @@ def test_rooms_and_sockets_are_reordered_from_the_page():
         end = js.index("\n}\n", start)
         assert "await manage(" in js[start:end], name
     assert "disabled: ui.busy" in js
+
+
+def test_every_socket_type_has_a_label():
+    js = source("app.js")
+    # A type without a label would show its key in the form.
+    for name in SOCKET_TYPES:
+        assert '"%s": "' % name in js, name
+    assert '"brennenstuhl_rcr1000n": "Brennenstuhl RCR 1000 N"' in js

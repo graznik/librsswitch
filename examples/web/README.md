@@ -155,6 +155,14 @@ such a configuration the phones cannot reach the app until
 listen_address is set to the address of the Pi, or to 0.0.0.0 for all
 of its IPv4 addresses. Set a password first, see "Security".
 
+The type brennenstuhl_rcr1000n (Brennenstuhl RCR 1000 N) needs an
+rsswitchd built against librsswitch 1.1.0 or later. An older daemon
+answers `ERR range dev 2 unknown`, and the socket row shows that.
+The data file keeps format version 1, but a web app older than
+v2.1.0 (that is v1.0.0 and v2.0.0) refuses a data file that holds
+such a socket. Before going back to such a version, delete those
+sockets.
+
 
 ## Staged install
 
@@ -574,7 +582,8 @@ A socket:
 ```
 
 ```
- type    rev_008345 (group 0-3, number 0-2) or pollin_2605
+ type    rev_008345 (group 0-3, number 0-2), pollin_2605
+         (group 0-31, number 0-31) or brennenstuhl_rcr1000n
          (group 0-31, number 0-31)
  group, number
          JSON integers within the limits of the type, never

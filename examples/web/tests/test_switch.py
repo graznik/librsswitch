@@ -89,6 +89,20 @@ def test_switch_pollin_17_23_on_reaches_daemon_and_records_last_sent(
     assert socket_of(file_doc(app), POLLIN)["last_sent"] == last_sent
 
 
+def test_switch_brennenstuhl_31_1_on_sends_device_2(fake_daemon,
+                                                    switch_app):
+    # The Brennenstuhl RCR 1000 N has the codewords of the Pollin 2605,
+    # so only the device number tells the daemon to send it at the
+    # shorter pulse. A type mapped to device 1 would switch nothing.
+    fake = fake_daemon()
+    app = switch_app(fake, doc_with(POLLIN, type="brennenstuhl_rcr1000n",
+                                    group=31, number=1))
+    resp = switch(app, POLLIN, "on")
+    assert resp.status_code == 200
+    assert fake.lines == ["2 31 1 1"]
+    assert resp.get_json()["ok"] is True
+
+
 def test_switch_rev_3_2_off_sends_data_0(fake_daemon, switch_app):
     fake = fake_daemon()
     app = switch_app(fake, doc_with(REV, group=3, number=2))

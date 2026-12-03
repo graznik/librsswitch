@@ -44,6 +44,8 @@ from rsswitch_web.errors import GPIO_TEXT
 POLLIN_ON = "0FFF0000F00F"
 POLLIN_OFF = "0FFF0000F0F0"
 REV_3_0_OFF = "FFF11FF00001"
+BRENNENSTUHL_ON = "000000FFFF0F"
+BRENNENSTUHL_OFF = "000000FFFFF0"
 
 
 class Http:
@@ -173,6 +175,24 @@ def test_e2e_switches_pollin_17_23_over_http(stack, real_daemon):
     assert last_sent["state"] == "off"
     assert last_sent["at"].endswith("Z")
     assert all("development server" not in line for line in child.lines)
+
+
+def test_e2e_switches_brennenstuhl_31_1_over_http(stack, real_daemon):
+    # Dev 2 goes from the web app through rsswitchd to the library, and
+    # these are the two codewords of the set's remote for socket A.
+    http, _ = stack()
+    rid = make_room(http, "Living room")
+    sid = make_socket(http, rid, "Lamp", "brennenstuhl_rcr1000n", 31, 1)
+
+    before = len(real_daemon.stdout)
+    for state in ("on", "off"):
+        status, _, data = http.call("POST", "/api/sockets/%s/switch" % sid,
+                                    {"state": state})
+        assert status == 200, data
+        assert data["ok"] is True and data["recorded"] is True
+        assert data["socket"]["last_sent"]["state"] == state
+    assert codewords(real_daemon, before, 2) == [BRENNENSTUHL_ON,
+                                                 BRENNENSTUHL_OFF]
 
 
 def test_e2e_all_off_sends_every_address(stack, real_daemon):
