@@ -1,8 +1,8 @@
 # librsswitch
 
 librsswitch (remote socket switch) is a Linux library for controlling
-remote controlled power sockets. It switches REV 008342, Pollin 2605
-and Brennenstuhl RCR 1000 N 433 MHz sockets by emulating the
+remote controlled power sockets. It switches REV 008342, Pollin 2605,
+Comag Z3003 and Brennenstuhl RCR 1000 N 433 MHz sockets by emulating the
 PT2260/PT2262 encoder chip of their remote control on a GPIO line, so
 a separate 433 MHz sender is needed. It runs on the Raspberry Pi (32-bit), the Raspberry Pi 3
 (aarch64) and the BeagleBone Black, and has a stub board that prints
@@ -27,12 +27,21 @@ At the moment librsswitch supports the following devices:
 
 - REV 008342 (PT2260-R4S)
 - Pollin 2605 (PT2262)
+- Comag Z3003 (set "Funksteckdosen-Set Z3003 Outdoor"; same DIP
+  switches and codewords as Pollin 2605, use type 1)
 - Brennenstuhl RCR 1000 N (set RCS 1000 N; the codewords of Pollin
   2605 with a 300 microsecond pulse)
 
 The API names the REV socket RSS_REV_008345 (type label: REV 008342;
 the identifier keeps the historical number) and the Brennenstuhl
 socket RSS_BRENNENSTUHL_RCR1000N (type 2).
+
+Pollin 2605, Comag Z3003 and Brennenstuhl RCR 1000 N use the same ten
+DIP switches: system code 1-5 and receiver A-E. The group is the sum
+of the system code switches set to ON (1 = 1, 2 = 2, 3 = 4, 4 = 8,
+5 = 16), the socket the sum of the receiver switches set to ON (A = 1,
+B = 2, C = 4, D = 8, E = 16). A Comag Z3003 with all system code
+switches OFF and receiver A ON is switched on with `rsssend 1 0 1 1`.
 
 
 ## Hardware setup
