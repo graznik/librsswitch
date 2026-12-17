@@ -22,7 +22,7 @@ const HINT = "This is the last command sent, not the real state of the "
  * id, so a type that the server learns needs no change of the page. */
 const TYPE_LABELS = {
 	"rev_008345": "REV 008342",
-	"pollin_2605": "Pollin 2605",
+	"pollin_2605": "Pollin 2605 / Comag Z3003",
 	"brennenstuhl_rcr1000n": "Brennenstuhl RCR 1000 N",
 };
 

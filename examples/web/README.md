@@ -583,8 +583,8 @@ A socket:
 
 ```
  type    rev_008345 (group 0-3, number 0-2), pollin_2605
-         (group 0-31, number 0-31) or brennenstuhl_rcr1000n
-         (group 0-31, number 0-31)
+         (group 0-31, number 0-31; also the Comag Z3003) or
+         brennenstuhl_rcr1000n (group 0-31, number 0-31)
  group, number
          JSON integers within the limits of the type, never
          strings, floats or booleans
