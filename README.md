@@ -29,15 +29,18 @@ At the moment librsswitch supports the following devices:
 - Pollin 2605 (PT2262)
 - Comag Z3003 (set "Funksteckdosen-Set Z3003 Outdoor"; same DIP
   switches and codewords as Pollin 2605, use type 1)
-- Brennenstuhl RCR 1000 N (set RCS 1000 N; the codewords of Pollin
-  2605 with a 300 microsecond pulse)
+- Brennenstuhl RCR 1000 N (remote control RCS 1000 SN, which has an
+  HX2262, a PT2262 compatible encoder; the codewords of Pollin 2605
+  with a 300 microsecond pulse)
 
 The API names the REV socket RSS_REV_008345 (type label: REV 008342;
 the identifier keeps the historical number) and the Brennenstuhl
 socket RSS_BRENNENSTUHL_RCR1000N (type 2).
 
 Pollin 2605, Comag Z3003 and Brennenstuhl RCR 1000 N use the same ten
-DIP switches: system code 1-5 and receiver A-E. The group is the sum
+DIP switches: system code 1-5 and receiver A-E (switches 6-10). Their
+remote controls have only the five system code switches and select the
+socket with the buttons A-D. The group is the sum
 of the system code switches set to ON (1 = 1, 2 = 2, 3 = 4, 4 = 8,
 5 = 16), the socket the sum of the receiver switches set to ON (A = 1,
 B = 2, C = 4, D = 8, E = 16). A Comag Z3003 with all system code

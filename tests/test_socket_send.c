@@ -431,8 +431,9 @@ static void test_type_values(void)
 }
 
 /*
- * Group 31, socket 1 with DIP switches 1-6 on is socket A of the set
- * RCS 1000 N; these are the two codewords its remote sends. They are
+ * Group 31, socket 1 with DIP switches 1-6 on is socket A of a
+ * Brennenstuhl RCR 1000 N; these are the two codewords its remote
+ * control RCS 1000 SN sends. They are
  * the Pollin codewords, but sent with a 300 microsecond pulse, while
  * Pollin 2605 keeps 350.
  */

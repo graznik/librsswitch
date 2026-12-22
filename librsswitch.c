@@ -454,8 +454,9 @@ static int32_t pollin_2605_send(uint32_t igroup, uint32_t isocket,
  * @param idata     0 = off, 1 = on
  * @return 0 on success, -1 or a negative board cause on failure
  *
- * The set RCS 1000 N takes the codewords of Pollin 2605, with the same
- * ranges. igroup, isocket and idata are already checked by
+ * The socket takes the codewords of Pollin 2605, with the same ranges:
+ * its remote control RCS 1000 SN has an HX2262, a PT2262 compatible
+ * encoder. igroup, isocket and idata are already checked by
  * address_check() before rss_send() reaches this function -- it
  * indexes the file-scope tables directly.
  *

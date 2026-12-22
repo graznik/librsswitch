@@ -260,8 +260,8 @@ RSS_API enum rss_err rss_last_error(void);
  * RSS_REV_008345 is the REV socket (type label: REV 008342; the
  * identifier keeps the historical number).
  *
- * RSS_BRENNENSTUHL_RCR1000N is the Brennenstuhl RCR 1000 N socket (set
- * RCS 1000 N). It uses the group, socket and data codes of
+ * RSS_BRENNENSTUHL_RCR1000N is the Brennenstuhl RCR 1000 N socket
+ * (remote control RCS 1000 SN). It uses the group, socket and data codes of
  * RSS_POLLIN_2605 and is sent with a 300 microsecond pulse; REV 008342
  * and Pollin 2605 use 350.
  *
